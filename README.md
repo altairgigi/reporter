@@ -1,5 +1,4 @@
-# PoPyBot
-<!-- Core Stack -->
+# Reporter
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 [![CustomTkinter](https://img.shields.io/badge/CustomTkinter-UI-blue?logo=python&logoColor=white)](https://github.com/TomSchimansky/CustomTkinter)
 

@@ -5,6 +5,7 @@ def format(data):
     strings = [
         templates.HEADER,
         _format_heading(data.get("heading", {})),
+        templates.BOX_START,
         _format_population_section(data.get("population", {})),
         _format_text_section(templates.OFFICERS_UPDATES, data.get("officers", {})),
         _format_text_section(templates.MODERATION_UPDATES, data.get("moderation", {})),
@@ -15,6 +16,7 @@ def format(data):
         _format_a_table(templates.SC_TABLE, data.get("sc", {})),
         _format_b_table(templates.AUTHORSHIPS_TABLE, data.get("authorships", {})),
         _format_poll_section(data.get("poll", {})),
+        templates.BOX_END,
         templates.FOOTER
     ]
 
@@ -27,8 +29,17 @@ def _format_heading(heading):
     )
 
 def _set_change(current, past):
-	c = int(current)
-	p = int(past)
+	if current == None or past == None:
+		return ""
+
+	try:
+		c = float(current)
+		p = float(past)
+	except TypeError:
+		return "Wrong Type"
+	except ValueError:
+		return "Missing Values"
+	
 	if c >= p:
 		return templates.GREEN.format(num=c - p)
 	
@@ -40,7 +51,7 @@ def _format_population_section(data):
 		pop_change=_set_change(data.get("current_pop"), data.get("past_pop")),
 		wa=data.get("current_wa"),
 		wa_change=_set_change(data.get("current_wa"), data.get("past_wa")),
-		endo=data.get("current_endorsements"),
+		endo=data.get("current_endo"),
 		endo_change=_set_change(data.get("current_endo"), data.get("past_endo")),
 		yield_rate=data.get("current_yield"),
 		yield_change=_set_change(data.get("current_yield"), data.get("past_yield")),
@@ -54,14 +65,16 @@ def _format_a_table(template, data):
 
 	if data.get("active") == True:
 		for row in data.get("table"):
-			if row[2] == "FOR":
+			if len(row) > 2 and row[2] == "FOR":
 				vote = templates.FOR
-			else:
+			elif row[2] == "AGAINST":
 				vote = templates.AGAINST
+			else:
+				vote = ""
 
-			rows.append(templates.A_TABLE_ROW.format(resolution=row[0], 
-									  			   author=row[1],
-									  			   vote=vote))
+			rows.append(templates.A_TABLE_ROW.format(resolution=row[0] if row else "", 
+									  			     author=row[1] if len(row) > 1 else "",
+									  			     vote=vote))
 		return template.format(rows="".join(rows))
 	else:
 		return ""
@@ -71,8 +84,8 @@ def _format_b_table(template, data):
 
 	if data.get("active") is True:
 		for row in data.get("table"):
-			row.append(templates.B_TABLE_ROW.format(resolution=row.get("resolution"),
-									  			   author=row.get("author")))
+			rows.append(templates.B_TABLE_ROW.format(resolution=row[0] if row else "",
+									  			     author=row[1] if len(row) > 1 else ""))
 
 		return template.format(rows="".join(rows))
 	else:
