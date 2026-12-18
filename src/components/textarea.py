@@ -8,7 +8,7 @@ class TextArea(ctk.CTkFrame):
         self.text_label.pack(anchor="w")
         
         self.text_box = ctk.CTkTextbox(self, width=500, height=100)
-        self.text_box.pack()
+        self.text_box.pack(anchor="w", fill="x", expand=True)
 
     def get_data(self):
         return {"text": self.text_box.get("1.0", "end")}

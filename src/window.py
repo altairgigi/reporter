@@ -4,8 +4,8 @@ from src.components.frame import Frame
 class Window(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("Reporter")
-        self.geometry("600x600")
+        self.title("Reporter v1.1")
+        self.geometry("1280x720")
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
         ctk.set_appearance_mode("dark")

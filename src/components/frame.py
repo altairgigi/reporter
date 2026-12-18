@@ -11,44 +11,95 @@ class Frame(ctk.CTkScrollableFrame):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
 
-        self.heading = Heading(self)
-        self.heading.pack(pady=10)
+        #define the master frame grid
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(0, weight=0, minsize=120)
+        self.grid_rowconfigure(1, weight=1, minsize=200)
+        self.grid_rowconfigure(2, weight=1, minsize=100)
+        self.grid_rowconfigure(3, weight=0, minsize=120)
 
-        self.population_section = PopFieldGroup(self, "Population Data")
-        self.population_section.pack(pady=10)
+        #place the section frames
+        self.top_frame = ctk.CTkFrame(self)
+        self.top_frame.grid(row=0, column=0, sticky="ew", padx=10, pady=10)
 
-        self.officers_updates = TextArea(self, "Regional Officers Updates")
-        self.officers_updates.pack(pady=10)
+        self.text_areas_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.text_areas_frame.grid(row=1, column=0, sticky="nsew", padx=10, pady=10)
 
-        self.moderation_updates = TextArea(self, "Moderation Updates")
-        self.moderation_updates.pack(pady=10)
+        self.tables_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.tables_frame.grid(row=2, column=0, sticky="nsew", padx=10, pady=10)
 
-        self.cabinet_updates = TextArea(self, "Cabinet Updates")
-        self.cabinet_updates.pack(pady=10)
-
-        self.commission_updates = TextArea(self, "Commission Updates")
-        self.commission_updates.pack(pady=10)
-
-        self.ga_table = Table(self, True, config.A_TABLE_COLUMNS)
-        self.ga_table.pack(pady=10)
-
-        self.sc_table = Table(self, True, config.A_TABLE_COLUMNS)
-        self.sc_table.pack(pady=10)
-
-        self.authorship_table = Table(self, False, config.B_TABLE_COLUMNS)
-        self.authorship_table.pack(pady=10)
-        
         self.poll_results = PollFieldGroup(self, "Poll Results")
-        self.poll_results.pack(pady=10)
+        self.poll_results.grid(row=3, column=0, sticky="ew", padx=10, pady=10)
 
-        self.button_frame = ctk.CTkFrame(self)
-        self.button_frame.pack(pady=10)
+        #configure the first section frame
+        self.top_frame.grid_rowconfigure(0, weight=1)
+        self.top_frame.grid_columnconfigure(0, weight=1)
+        self.top_frame.grid_columnconfigure(1, weight=0)
 
-        self.button_save = ctk.CTkButton(self.button_frame, fg_color="green", hover_color="darkgreen", text="Save", command=self.handle_save)
-        self.button_save.pack(side="left", padx=20, pady=20)
+        #populates the first section frame
+        self.top_frame_data = ctk.CTkFrame(self.top_frame, fg_color="transparent")
+        self.top_frame_data.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        self.top_frame_data.grid_columnconfigure(0, weight=1)
 
-        self.button_copy = ctk.CTkButton(self.button_frame, fg_color="yellow", hover_color="gold", text_color="black", text="Copy to clipboard", command=self.handle_copy)
-        self.button_copy.pack(padx=20, pady=20)
+        self.heading = Heading(self.top_frame_data)
+        self.heading.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+
+        self.population_section = PopFieldGroup(self.top_frame_data, "Population Data")
+        self.population_section.grid(row=1, column=0, sticky="ew")
+
+        self.top_frame_buttons = ctk.CTkFrame(self.top_frame, fg_color="transparent")
+        self.top_frame_buttons.grid(row=0, column=1, sticky="ne")
+        self.top_frame_buttons.grid_columnconfigure((0, 1), weight=0)
+
+        self.button_save = ctk.CTkButton(
+            self.top_frame_buttons, 
+            fg_color="green", 
+            hover_color="darkgreen", 
+            text="Save to file", 
+            command=self.handle_save
+        )
+        self.button_save.grid(column=0, row=0, padx=(0, 10), pady=5)
+
+        self.button_copy = ctk.CTkButton(
+            self.top_frame_buttons, 
+            fg_color="yellow", 
+            hover_color="gold", 
+            text_color="black", 
+            text="Copy to clipboard", 
+            command=self.handle_copy
+        )
+        self.button_copy.grid(column=1, row=0, pady=5)
+
+        #configure the second section frame
+        self.text_areas_frame.grid_rowconfigure((0, 1), weight=1)
+        self.text_areas_frame.grid_columnconfigure((0, 1), weight=1)
+
+        #populate the second section frame
+        self.officers_updates = TextArea(self.text_areas_frame, "Regional Officers Updates")
+        self.officers_updates.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+
+        self.moderation_updates = TextArea(self.text_areas_frame, "Moderation Updates")
+        self.moderation_updates.grid(row=0, column=1, sticky="nsew")
+
+        self.cabinet_updates = TextArea(self.text_areas_frame, "Cabinet Updates")
+        self.cabinet_updates.grid(row=1, column=0, sticky="nsew", padx=(0, 10))
+
+        self.commission_updates = TextArea(self.text_areas_frame, "Commission Updates")
+        self.commission_updates.grid(row=1, column=1, sticky="nsew")
+
+        #configure the third section frame
+        self.tables_frame.grid_rowconfigure(0, weight=1)
+        self.tables_frame.grid_columnconfigure((0, 1, 2), weight=1)
+
+        #populate the third section frame
+        self.ga_table = Table(self.tables_frame, True, config.A_TABLE_COLUMNS, "General Assembly")
+        self.ga_table.grid(row=0, column=0, sticky="nsew")
+
+        self.sc_table = Table(self.tables_frame, True, config.A_TABLE_COLUMNS, "Security Council")
+        self.sc_table.grid(row=0, column=1, sticky="nsew", padx=10)
+
+        self.authorship_table = Table(self.tables_frame, False, config.B_TABLE_COLUMNS, "Autorships")
+        self.authorship_table.grid(row=0, column=2, sticky="nsew")
 
     def generate(self):
         data = {

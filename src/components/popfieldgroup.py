@@ -4,28 +4,36 @@ class PopFieldGroup(ctk.CTkFrame):
     def __init__(self, master, text):
         super().__init__(master)
 
+        #configure container
+        self.grid_columnconfigure(0, weight=0)
+        self.grid_rowconfigure(0, weight=0)
+        self.grid_rowconfigure(1, weight=1)
+
+        #set the frames
         self.label = ctk.CTkLabel(self, text=text)
-        self.label.pack(anchor="w")
+        self.label.grid(row=0, column=0, sticky="w")
 
-        self.entry_frame = ctk.CTkFrame(self)
-        self.entry_frame.pack(pady=10)
+        self.entry_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.entry_frame.grid_columnconfigure((0, 1, 2, 3), weight=1) 
+        self.entry_frame.grid(row=1, column=0)
 
+        #place the entries
         self.entry1A = ctk.CTkEntry(self.entry_frame, placeholder_text="Past Population")
-        self.entry1A.grid(row=0, column=0)
+        self.entry1A.grid(row=0, column=0, sticky="ew", padx=(0, 10), pady=(0, 10))
         self.entry1B = ctk.CTkEntry(self.entry_frame, placeholder_text="Current Population")
-        self.entry1B.grid(row=0, column=1)
+        self.entry1B.grid(row=0, column=1, sticky="ew", padx=(0, 10), pady=(0, 10))
         self.entry2A = ctk.CTkEntry(self.entry_frame, placeholder_text="Past WA Population")
-        self.entry2A.grid(row=1, column=0)
+        self.entry2A.grid(row=0, column=2, sticky="ew", padx=(0, 10), pady=(0, 10))
         self.entry2B = ctk.CTkEntry(self.entry_frame, placeholder_text="Current WA Population")
-        self.entry2B.grid(row=1, column=1)
+        self.entry2B.grid(row=0, column=3, sticky="ew", pady=(0, 10))
         self.entry3A = ctk.CTkEntry(self.entry_frame, placeholder_text="Past Delegate Endorsement")
-        self.entry3A.grid(row=2, column=0)
+        self.entry3A.grid(row=1, column=0, sticky="ew", padx=(0, 10))
         self.entry3B = ctk.CTkEntry(self.entry_frame, placeholder_text="Current Delegate Endorsement")
-        self.entry3B.grid(row=2, column=1)
+        self.entry3B.grid(row=1, column=1, sticky="ew", padx=(0, 10))
         self.entry4A = ctk.CTkEntry(self.entry_frame, placeholder_text="Past Yield Rate (es. 0.0756)")
-        self.entry4A.grid(row=3, column=0)
+        self.entry4A.grid(row=1, column=2, sticky="ew", padx=(0, 10))
         self.entry4B = ctk.CTkEntry(self.entry_frame, placeholder_text="Current Yield Rate (es. 0.0756)")
-        self.entry4B.grid(row=3, column=1)
+        self.entry4B.grid(row=1, column=3, sticky="ew")
 
         self.population_entries = [
             [self.entry1A, self.entry1B],
