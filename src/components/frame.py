@@ -1,3 +1,5 @@
+import logging
+from tkinter import filedialog, messagebox, TclError
 import customtkinter as ctk
 from src.components.heading import Heading
 from src.components.textarea import TextArea
@@ -6,6 +8,8 @@ from src.components.popfieldgroup import PopFieldGroup
 from src.components.pollfieldgroup import PollFieldGroup
 from src.formatter import format
 import src.config as config
+
+logger = logging.getLogger(__name__)
 
 class Frame(ctk.CTkScrollableFrame):
     def __init__(self, master, **kwargs):
@@ -93,46 +97,94 @@ class Frame(ctk.CTkScrollableFrame):
 
         #populate the third section frame
         self.ga_table = Table(self.tables_frame, True, config.A_TABLE_COLUMNS, "General Assembly")
-        self.ga_table.grid(row=0, column=0, sticky="nsew")
+        self.ga_table.grid(row=0, column=0, sticky="new")
 
         self.sc_table = Table(self.tables_frame, True, config.A_TABLE_COLUMNS, "Security Council")
-        self.sc_table.grid(row=0, column=1, sticky="nsew", padx=10)
+        self.sc_table.grid(row=0, column=1, sticky="new", padx=10)
 
         self.authorship_table = Table(self.tables_frame, False, config.B_TABLE_COLUMNS, "Autorships")
-        self.authorship_table.grid(row=0, column=2, sticky="nsew")
+        self.authorship_table.grid(row=0, column=2, sticky="new")
 
-    def generate(self):
-        data = {
-            "heading": self.heading.get_data(),
-            "population": self.population_section.get_data(),
-            "officers": self.officers_updates.get_data(),
-            "moderation": self.moderation_updates.get_data(),
-            "cabinet": self.cabinet_updates.get_data(),
-            "commission": self.commission_updates.get_data(),
-            "ga": self.ga_table.get_data(),
-            "sc": self.sc_table.get_data(),
-            "authorships": self.authorship_table.get_data(),
-            "poll": self.poll_results.get_data()
+    def _collect_data(self):
+        sources = {
+            "heading": self.heading.get_data,
+            "population": self.population_section.get_data,
+            "officers": self.officers_updates.get_data,
+            "moderation": self.moderation_updates.get_data,
+            "cabinet": self.cabinet_updates.get_data,
+            "commission": self.commission_updates.get_data,
+            "ga": self.ga_table.get_data,
+            "sc": self.sc_table.get_data,
+            "authorships": self.authorship_table.get_data,
+            "poll": self.poll_results.get_data
         }
 
-        print(data)
+        data = {}
 
-        return format(data)
+        for section, getter in sources.items():
+            try:
+                data[section] = getter()
+            except Exception as e:
+                logger.exception("Error during reading of section '%s", section)
+                raise RuntimeError(f"Impossible to read data from section '{section}") from e
+
+        return data
+
+    def _generate_report(self):
+        try:
+            data = self._collect_data()
+            return format(data)
+        except RuntimeError:
+            raise
+        except Exception as e:
+            logger.exception("Error during formatting of BBCode")
+            raise RuntimeError("Impossible to generate BBCode") from e
     
     def handle_save(self):
-        bbcode = self.generate()
+        try:
+            bbcode = self._generate_report()
+        except RuntimeError as e:
+            messagebox.showerror("Generation Error", str(e))
+            return
 
-        filepath = ctk.filedialog.asksaveasfilename(
+        filepath = filedialog.asksaveasfilename(
             defaultextension=".txt",
-            filetypes=[("Text Files", "*.txt"), ("All Fils","*.*")],
+            filetypes=[("Text Files", "*.txt"), ("All Files","*.*")],
             title="Save BBCode Report"
         )
 
-        if filepath:
+        if not filepath:
+            return
+
+        try:
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(bbcode)
+        except Exception as e:
+            logger.exception("Error while saving on '%s'", filepath)
+            messagebox.showerror(
+                "Save Error",
+                f"Impossible to save file.\nException: {e}",
+            )
+            return
+
+        messagebox.showinfo(
+            "Save succesfull",
+            f"Report saved in:\n{filepath}"
+        )
 
     def handle_copy(self):
-        bbcode = self.generate()
-        self.clipboard_clear()
-        self.clipboard_append(bbcode)
+        try:
+            bbcode = self._generate_report()
+        except RuntimeError as e:
+            messagebox.showerror("Generation Error", str(e))
+            return
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(bbcode)
+            self.update_idletasks()
+        except TclError as e:
+            logger.exception("Error while accessing the clipboard")
+            messagebox.showerror(
+                "Clipboard Error",
+                f"Impossible to copy report to clipboard: {e}"
+            )

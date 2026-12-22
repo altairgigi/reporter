@@ -35,13 +35,6 @@ class PopFieldGroup(ctk.CTkFrame):
         self.entry4B = ctk.CTkEntry(self.entry_frame, placeholder_text="Current Yield Rate (es. 0.0756)")
         self.entry4B.grid(row=1, column=3, sticky="ew")
 
-        self.population_entries = [
-            [self.entry1A, self.entry1B],
-            [self.entry2A, self.entry2B],
-            [self.entry3A, self.entry3B],
-            [self.entry4A, self.entry4B],
-        ]
-
     def get_data(self):
         return {
             "past_pop": self.entry1A.get(),

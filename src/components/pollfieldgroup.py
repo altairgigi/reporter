@@ -25,7 +25,7 @@ class PollFieldGroup(ctk.CTkFrame):
 
         self.entry_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.entry_frame.grid_columnconfigure((0, 1, 2, 3), weight=1)
-        self.entry_frame.grid(row=1, column=0, sticky="w")
+        self.entry_frame.grid(row=2, column=0, sticky="w")
 
         #populate entry frame
         self.entry1A = ctk.CTkEntry(self.entry_frame, placeholder_text="Officer 1")
@@ -67,7 +67,7 @@ class PollFieldGroup(ctk.CTkFrame):
         self.image_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.image_frame.grid_rowconfigure(0, weight=1)
         self.image_frame.grid_columnconfigure(0, weight=1)
-        self.image_frame.grid(row=2, column= 0, sticky="ew")
+        self.image_frame.grid(row=3, column= 0, sticky="ew")
 
         self.image_url = ctk.CTkEntry(self.image_frame, placeholder_text="Image url")
         self.image_url.grid(sticky="ew")
@@ -78,10 +78,16 @@ class PollFieldGroup(ctk.CTkFrame):
             "total_votes": self.total_votes.get()
         }
 
-        officers_data = [
-            {"officer": entry_a.get(), "vote": entry_b.get()}
-            for entry_a, entry_b in self.officer_entries
-        ]
+        officers_data = []
+
+        for entry_a, entry_b in self.officer_entries:
+            officer = entry_a.get()
+            vote = entry_b.get()
+
+            if not officer.strip() and not vote.strip():
+                continue
+            officers_data.append({"officer": officer, "vote": vote})
+    
 
         image_url = self.image_url.get()
 

@@ -11,4 +11,4 @@ class TextArea(ctk.CTkFrame):
         self.text_box.pack(anchor="w", fill="x", expand=True)
 
     def get_data(self):
-        return {"text": self.text_box.get("1.0", "end")}
+        return {"text": self.text_box.get("1.0", "end-1c")}

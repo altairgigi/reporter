@@ -20,27 +20,27 @@ POPULATION_SECTION = (
     "Total Population: {pop} ({pop_change})\n"
     "WA Population: {wa} ({wa_change})\n"
     "Delegate Endorsements: {endo} ({endo_change})\n"
-    "Yield Rate: {yield_rate} ({yield_change})\n"
+    "Yield Rate: {yield_rate} ({yield_change})\n\n"
 )
 
 OFFICERS_UPDATES = (
     "[u]Regional Officers Updates[/u]\n"
-    "{text}\n"
+    "{text}\n\n"
 )
 
 MODERATION_UPDATES = (
     "[u]Moderation Updates[/u]\n"
-    "{text}\n"
+    "{text}\n\n"
 )
 
 CABINET_UPDATES = (
     "[u]Cabinet Updates[/u]\n"
-    "{text}\n"
+    "{text}\n\n"
 )
 
 COMMISSION_UPDATES = (
     "[u]Commission Updates[/u]\n"
-    "{text}\n"
+    "{text}\n\n"
 )
 
 A_TABLE_ROW = "[tr][td]{resolution}[/td][td][nation]{author}[/nation][/td][td]{vote}[/td][/tr]"
@@ -58,7 +58,7 @@ GA_TABLE = (
     "[table]\n"
     "[tr][td]Resolution[/td][td]Author[/td][td]Delegate Vote[/td][/tr]\n"
     "{rows}\n"
-    "[/table]\n"
+    "[/table]\n\n"
 )
 
 SC_TABLE = (
@@ -66,7 +66,7 @@ SC_TABLE = (
     "[table]\n"
     "[tr][td]Resolution[/td][td]Author[/td][td]Delegate Vote[/td][/tr]\n"
     "{rows}\n"
-    "[/table]\n"
+    "[/table]\n\n"
 ) 
 
 AUTHORSHIPS_TABLE = (
@@ -74,7 +74,7 @@ AUTHORSHIPS_TABLE = (
     "[table]\n"
     "[tr][td]Resolution[/td][td]Author[/td][/tr]\n"
     "{rows}\n"
-    "[/table]\n"
+    "[/table]\n\n"
 )
 
 RESULT = "[nation]{officer}[/nation]: {vote}\n"
